@@ -19,8 +19,8 @@
 from unittest.mock import patch
 
 from ..core import Problem, Solution
-from ..operators import Swap
-from ..types import Permutation
+from ..operators import SBX, UM, Swap
+from ..types import Permutation, Real
 
 
 def test_swap_range10():
@@ -75,3 +75,23 @@ def test_swap_range1():
         result = Swap(1.0).mutate(solution)
 
     assert 0 == result.variables[0][0]
+
+def test_sbx_order_of_parents():
+    with patch('random.uniform', return_value=0.25), patch('random.getrandbits', return_value=0):
+        x1, x2 = SBX().sbx_crossover(0.4, 0.6, 0.0, 1.0)
+        y1, y2 = SBX().sbx_crossover(0.6, 0.4, 0.0, 1.0)
+
+    assert 0.4 < x1 < x2 < 0.6
+    assert x1 == y1
+    assert x2 == y2
+
+def test_um_integer_probability():
+    problem = Problem(10, 0)
+    problem.types[:] = Real(0.0, 1.0)
+
+    solution = Solution(problem)
+    solution.variables[:] = [0.0]*10
+
+    with patch('random.uniform', return_value=0.5):
+        assert [0.0]*10 == UM(1).mutate(solution).variables[:]
+        assert [0.5]*10 == UM(1.0).mutate(solution).variables[:]

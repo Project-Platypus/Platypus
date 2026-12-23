@@ -195,7 +195,7 @@ class SBX(Variator):
         return [child1, child2]
 
     def sbx_crossover(self, x1, x2, lb, ub):
-        dx = x2 - x1
+        dx = abs(x2 - x1)
 
         if dx > EPSILON:
             if x2 > x1:
@@ -442,7 +442,7 @@ class UM(Mutation):
 
         for i in range(len(child.variables)):
             if isinstance(problem.types[i], Real):
-                if random.uniform(0.0, 1.0) <= self.probability:
+                if random.uniform(0.0, 1.0) <= probability:
                     child.variables[i] = self.um_mutation(float(child.variables[i]),
                                                           problem.types[i].min_value,
                                                           problem.types[i].max_value)
