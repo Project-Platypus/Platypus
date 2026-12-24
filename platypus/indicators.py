@@ -94,7 +94,8 @@ class EpsilonIndicator(Indicator):
             return POSITIVE_INFINITY
 
         normalize(feasible, self.minimum, self.maximum)
-        return max([min([max([s2.normalized_objectives[k] - s1.normalized_objectives[k] for k in range(s2.problem.nobjs)]) for s2 in feasible]) for s1 in self.reference_set])
+        signs = [1.0 if d == Direction.MINIMIZE else -1.0 for d in feasible[0].problem.directions]
+        return max([min([max([signs[k] * (s2.normalized_objectives[k] - s1.normalized_objectives[k]) for k in range(s2.problem.nobjs)]) for s2 in feasible]) for s1 in self.reference_set])
 
 class Spacing(Indicator):
     """Spacing performance indicator."""
@@ -141,8 +142,14 @@ class Hypervolume(Indicator):
 
     def invert(self, solution):
         for i in range(solution.problem.nobjs):
+            value = max(0.0, min(1.0, solution.normalized_objectives[i]))
             if solution.problem.directions[i] == Direction.MINIMIZE:
-                solution.normalized_objectives[i] = 1.0 - max(0.0, min(1.0, solution.normalized_objectives[i]))
+                value = 1.0 - value
+            solution.normalized_objectives[i] = value
+
+    def within_reference_point(self, solution):
+        return all([o <= 1.0 if d == Direction.MINIMIZE else o >= 0.0
+                    for o, d in zip(solution.normalized_objectives, solution.problem.directions)])
 
     def dominates(self, solution1, solution2, nobjs):
         better = False
@@ -221,7 +228,7 @@ class Hypervolume(Indicator):
     def calculate(self, set):
         feasible = [s for s in set if s.constraint_violation == 0.0]
         normalize(feasible, self.minimum, self.maximum)
-        feasible = [s for s in feasible if all([o <= 1.0 for o in s.normalized_objectives])]
+        feasible = [s for s in feasible if self.within_reference_point(s)]
 
         if len(feasible) == 0:
             return 0.0
