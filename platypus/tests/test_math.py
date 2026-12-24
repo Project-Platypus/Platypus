@@ -18,8 +18,9 @@
 # along with Platypus.  If not, see <http://www.gnu.org/licenses/>.
 import pytest
 
-from .._math import (SingularError, add, choose, dot, lsolve, magnitude,
-                     multiply, point_line_dist, subtract)
+from .._math import (SingularError, add, check_eigensystem, choose, dot,
+                     lsolve, magnitude, multiply, point_line_dist, subtract,
+                     tql2, tred2)
 
 
 def test_dot():
@@ -74,6 +75,31 @@ def test_lsolve_singular():
     b = [1, 1]
     with pytest.raises(SingularError):
         lsolve(A, b)
+
+def _eigen(C):
+    n = len(C)
+    V = [list(row) for row in C]
+    d = [0.0]*n
+    e = [0.0]*n
+    tred2(n, V, d, e)
+    tql2(n, d, e, V)
+    return d, V
+
+def test_eigen_decomposition():
+    C = [[4.0, 1.0, 0.5, 0.2, 0.1],
+         [1.0, 3.0, 0.3, 0.6, 0.4],
+         [0.5, 0.3, 5.0, 0.7, 0.2],
+         [0.2, 0.6, 0.7, 2.0, 0.9],
+         [0.1, 0.4, 0.2, 0.9, 6.0]]
+    d, V = _eigen(C)
+    assert 0 == check_eigensystem(len(C), C, d, V)
+    assert pytest.approx(20.0) == sum(d)
+
+def test_eigen_decomposition_diagonal():
+    C = [[2.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 3.0]]
+    d, V = _eigen(C)
+    assert [1.0, 2.0, 3.0] == d
+    assert 0 == check_eigensystem(len(C), C, d, V)
 
 def test_choose():
     assert 1 == choose(0, 0)
