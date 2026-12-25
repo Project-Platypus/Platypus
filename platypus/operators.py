@@ -603,7 +603,7 @@ class UNDX(Variator):
         for i in range(len(e_zeta)):
             variables = add(variables, multiply(random.gauss(0.0, self.zeta), e_zeta[i]))
 
-        for i in range(1, len(e_eta)):
+        for i in range(len(e_eta)):
             variables = add(variables, multiply(random.gauss(0.0, self.eta / math.sqrt(n)), e_eta[i]))
 
         result = copy.deepcopy(parents[k-1])
