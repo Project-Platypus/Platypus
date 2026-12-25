@@ -16,10 +16,11 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with Platypus.  If not, see <http://www.gnu.org/licenses/>.
+import random
 from unittest.mock import patch
 
 from ..core import Problem, Solution
-from ..operators import SBX, UM, Swap
+from ..operators import SBX, UM, UNDX, Swap
 from ..types import Permutation, Real
 
 
@@ -95,3 +96,21 @@ def test_um_integer_probability():
     with patch('random.uniform', return_value=0.5):
         assert [0.0]*10 == UM(1).mutate(solution).variables[:]
         assert [0.5]*10 == UM(1.0).mutate(solution).variables[:]
+
+def test_undx_leaves_subspace_of_parents():
+    problem = Problem(3, 0)
+    problem.types[:] = Real(-10, 10)
+
+    # All parents lie in the plane z = 0. Two directions are defined by the
+    # parents, the third one is random and scaled by eta.
+    parents = []
+    for variables in ([1.0, 0.0, 0.0], [0.0, 2.0, 0.0], [-3.0, -1.0, 0.0]):
+        solution = Solution(problem)
+        solution.variables[:] = variables
+        parents.append(solution)
+
+    random.seed(1)
+    offspring = UNDX(nparents=3, noffspring=20).evolve(parents)
+
+    assert len(offspring) == 20
+    assert any(abs(s.variables[2]) > 1e-6 for s in offspring)
