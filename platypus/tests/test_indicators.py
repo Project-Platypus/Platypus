@@ -125,3 +125,32 @@ def test_hyp_maximize(reference_set):
     s2.objectives[:] = [1.0, 0.5]
 
     assert 0.75 == hyp([s1, s2])
+
+@pytest.mark.parametrize("directions", [
+    (Direction.MAXIMIZE, Direction.MAXIMIZE),
+    (Direction.MINIMIZE, Direction.MAXIMIZE),
+    (Direction.MAXIMIZE, Direction.MINIMIZE)])
+@pytest.mark.parametrize("indicator", [EpsilonIndicator, Hypervolume])
+@pytest.mark.parametrize("points", [
+    [(0.4, 1.0), (1.0, 0.4)],     # within the range of the reference set
+    [(-0.5, 0.5), (0.5, -0.5)],   # better than the reference set
+    [(1.5, 0.5), (0.5, 0.75)],    # one solution worse than the reference set
+    [(1.5, -0.5), (-0.5, 1.5)]])  # both better and worse
+def test_direction_invariant(directions, indicator, points):
+    """Negating an objective and its direction must not change the result."""
+    def evaluate(directions):
+        problem = Problem(0, 2)
+        problem.directions[:] = directions
+
+        def solutions(points):
+            result = []
+            for point in points:
+                s = Solution(problem)
+                s.objectives[:] = [x if d == Direction.MINIMIZE else -x for x, d in zip(point, directions)]
+                result.append(s)
+            return result
+
+        return indicator(solutions([(0.0, 1.0), (1.0, 0.0)]))(solutions(points))
+
+    expected = evaluate((Direction.MINIMIZE, Direction.MINIMIZE))
+    assert expected == pytest.approx(evaluate(directions))
