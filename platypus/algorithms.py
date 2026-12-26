@@ -525,7 +525,7 @@ class SPEA2(AbstractGeneticAlgorithm):
         self.variator = variator
         self.dominance = dominance
         self.k = k
-        self.selection = TournamentSelector(2, dominance=AttributeDominance(fitness_key))
+        self.selection = TournamentSelector(2, dominance=AttributeDominance(fitness_key, larger_preferred=False))
 
     def _distance(self, solution1, solution2):
         return math.sqrt(sum([math.pow(solution2.objectives[i]-solution1.objectives[i], 2.0) for i in range(self.problem.nobjs)]))

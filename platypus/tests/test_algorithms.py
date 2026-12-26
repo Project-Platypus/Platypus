@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU General Public License
 # along with Platypus.  If not, see <http://www.gnu.org/licenses/>.
 import pickle
+import random
 import jsonpickle
 import pytest
 
@@ -93,6 +94,18 @@ def test_run(algorithm):
         assert algorithm.nfe % algorithm.offspring_size == 0
 
     assert len(algorithm.result) > 0
+
+def test_spea2_selects_low_fitness():
+    def mean_fitness(solutions):
+        return sum([s.fitness for s in solutions]) / len(solutions)
+
+    random.seed(1)
+    algorithm = SPEA2(DTLZ2())
+    algorithm.step()
+    parents = algorithm.selection.select(1000, algorithm.population)
+
+    # nondominated solutions have the lowest fitness
+    assert mean_fitness(parents) < mean_fitness(algorithm.population)
 
 @pytest.fixture
 def maximized_problem():
