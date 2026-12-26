@@ -22,7 +22,7 @@ import pytest
 
 from ..core import Problem
 from ..operators import RandomGenerator
-from ..problems import WFG, ZDT
+from ..problems import WFG, ZDT, _b_flat
 
 
 def problem_filter(x):
@@ -41,3 +41,9 @@ def test_problem(problem):
     assert all([x is not None for x in s.constraints])
     assert all([isinstance(x, (int, float)) for x in s.objectives])
     assert all([isinstance(x, (int, float)) for x in s.constraints])
+
+@pytest.mark.parametrize("y, expected", [
+    (0.0, 0.0), (0.375, 0.4), (0.75, 0.8), (0.8, 0.8), (0.85, 0.8), (0.925, 0.9), (1.0, 1.0)
+])
+def test_b_flat(y, expected):
+    assert _b_flat(y, A=0.8, B=0.75, C=0.85) == pytest.approx(expected)
