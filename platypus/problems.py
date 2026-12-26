@@ -1503,6 +1503,7 @@ class ZDT4(ZDT):
 
     def __init__(self):
         super().__init__(10)
+        self.types[1:] = Real(-5, 5)
 
     def evaluate(self, solution):
         x = solution.variables[:]
