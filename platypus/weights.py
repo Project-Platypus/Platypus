@@ -75,11 +75,12 @@ def pbi(solution, ideal_point, weights, theta=0.5):
         print("The pbi function requires numpy.", file=sys.stderr)
         raise
 
-    w = np.array(weights)
+    w = np.array(weights) / np.linalg.norm(weights)
     z_star = np.array(ideal_point)
     F = np.array(solution.objectives)
 
-    d1 = np.linalg.norm(np.dot((F - z_star), w)) / np.linalg.norm(w)
+    # distance along the reference line and perpendicular to it
+    d1 = np.linalg.norm(np.dot((F - z_star), w))
     d2 = np.linalg.norm(F - (z_star + d1 * w))
 
     return (d1 + theta * d2).tolist()
