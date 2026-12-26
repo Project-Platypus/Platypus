@@ -1534,7 +1534,7 @@ class CMAES(Algorithm):
         artmp = [0.0]*self.problem.nvars
 
         if self.problem.nobjs == 1:
-            self.population = sorted(self.population, key=lambda x: x.objectives[0])
+            self.population = sorted(self.population, key=functools.cmp_to_key(ParetoDominance()))
         else:
             if self.fitness_evaluator is None:
                 self.population = sorted(self.population, key=functools.cmp_to_key(nondominated_sort_cmp))
