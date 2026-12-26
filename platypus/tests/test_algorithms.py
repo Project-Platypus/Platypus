@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU General Public License
 # along with Platypus.  If not, see <http://www.gnu.org/licenses/>.
 import pickle
+import random
 import jsonpickle
 import pytest
 
@@ -27,6 +28,7 @@ from ..core import Direction, Problem
 from ..errors import PlatypusError
 from ..extensions import LoggingExtension
 from ..problems import CF1, DTLZ2
+from ..types import Real
 from ..weights import normal_boundary_weights, pbi
 from ._utils import similar
 
@@ -104,6 +106,30 @@ def maximized_problem():
 def test_fail_maximization(maximized_problem, algorithm):
     with pytest.raises(PlatypusError):
         algorithm(maximized_problem, **algorithms[algorithm][0])
+
+@pytest.mark.parametrize("direction, sign", [(Direction.MINIMIZE, 1), (Direction.MAXIMIZE, -1)])
+def test_cmaes_direction(direction, sign):
+    problem = Problem(2, 1, function=lambda x: sign*((x[0] - 1)**2 + (x[1] - 1)**2))
+    problem.types[:] = Real(-3, 4)
+    problem.directions[:] = direction
+
+    random.seed(1)
+    algorithm = CMAES(problem)
+    algorithm.run(2000)
+
+    assert algorithm.result[0].variables[:] == pytest.approx([1.0, 1.0], abs=1e-3)
+
+def test_cmaes_constraint():
+    problem = Problem(2, 1, 1, function=lambda x: ((x[0] - 1)**2 + (x[1] - 1)**2, x[0]))
+    problem.types[:] = Real(-3, 4)
+    problem.constraints[:] = ">=2"
+
+    random.seed(1)
+    algorithm = CMAES(problem)
+    algorithm.run(3000)
+
+    assert algorithm.result[0].feasible
+    assert algorithm.result[0].variables[:] == pytest.approx([2.0, 1.0], abs=1e-3)
 
 def test_extensions():
     algorithm = NSGAII(DTLZ2())
