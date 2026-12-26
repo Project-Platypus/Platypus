@@ -22,9 +22,10 @@ import pytest
 
 from .._math import POSITIVE_INFINITY
 from ..core import (Archive, Constraint, Direction, EpsilonBoxArchive,
-                    ParetoDominance, Problem, nondominated_prune,
-                    nondominated_sort, nondominated_split,
-                    nondominated_truncate, normalize, truncate_fitness)
+                    HypervolumeFitnessEvaluator, ParetoDominance, Problem,
+                    Solution, nondominated_prune, nondominated_sort,
+                    nondominated_split, nondominated_truncate, normalize,
+                    truncate_fitness)
 from ..errors import PlatypusError, PlatypusWarning
 from ..types import Real
 from ._utils import createSolution
@@ -314,3 +315,25 @@ def test_improvements():
     for (s, i) in zip(solutions, expectedImprovements):
         archive.add(s)
         assert i == archive.improvements
+
+@pytest.mark.parametrize("directions", [
+    (Direction.MAXIMIZE, Direction.MAXIMIZE),
+    (Direction.MINIMIZE, Direction.MAXIMIZE),
+    (Direction.MAXIMIZE, Direction.MINIMIZE)])
+def test_hypervolume_fitness_direction_invariant(directions):
+    """Negating an objective and its direction must not change the fitness."""
+    def evaluate(directions):
+        problem = Problem(0, 2)
+        problem.directions[:] = directions
+        solutions = []
+
+        for point in [(0.0, 1.0), (0.4, 0.4), (1.0, 0.0), (0.8, 0.9)]:
+            s = Solution(problem)
+            s.objectives[:] = [x if d == Direction.MINIMIZE else -x for x, d in zip(point, directions)]
+            solutions.append(s)
+
+        HypervolumeFitnessEvaluator().evaluate(solutions)
+        return [s.fitness for s in solutions]
+
+    expected = evaluate((Direction.MINIMIZE, Direction.MINIMIZE))
+    assert expected == pytest.approx(evaluate(directions))
