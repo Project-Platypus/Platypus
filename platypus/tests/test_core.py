@@ -21,11 +21,11 @@ import random
 import pytest
 
 from .._math import POSITIVE_INFINITY
-from ..core import (Archive, Constraint, Direction, EpsilonBoxArchive,
-                    HypervolumeFitnessEvaluator, ParetoDominance, Problem,
-                    Solution, nondominated_prune, nondominated_sort,
-                    nondominated_split, nondominated_truncate, normalize,
-                    truncate_fitness)
+from ..core import (AdaptiveGridArchive, Archive, Constraint, Direction,
+                    EpsilonBoxArchive, HypervolumeFitnessEvaluator,
+                    ParetoDominance, Problem, Solution, nondominated_prune,
+                    nondominated_sort, nondominated_split,
+                    nondominated_truncate, normalize, truncate_fitness)
 from ..errors import PlatypusError, PlatypusWarning
 from ..types import Real
 from ._utils import createSolution
@@ -181,6 +181,25 @@ def test_archive_nondominance():
     archive = Archive(ParetoDominance())
     archive += [s1, s2, s3]
     assert 3 == len(archive)
+
+def test_adaptive_grid_replaces_dominated_solution():
+    archive = AdaptiveGridArchive(3, 2, 4)
+    archive += [s1, s3, createSolution(0.45, 0.45)]
+    replacement = createSolution(0.35, 0.35)
+    assert archive.add(replacement)
+    assert archive.density[archive.find_index(replacement)] == 1
+    assert sum(archive.density) == len(archive)
+
+    # All occupied cells have equal density, so the new candidate is rejected.
+    assert not archive.add(createSolution(0.25, 0.75))
+    assert replacement in archive
+
+def test_adaptive_grid_shrinks_after_dominance():
+    archive = AdaptiveGridArchive(3, 2, 4)
+    archive += [s1, s2, s3]
+    assert archive.add(createSolution(0.0, 0.4))
+    assert archive.maximum == [1.0, 0.4]
+    assert sum(archive.density) == len(archive) == 2
 
 def test_ranking(sample_population):
     nondominated_sort(sample_population)
