@@ -24,7 +24,7 @@ import pytest
 from ..algorithms import (CMAES, GDE3, IBEA, MOEAD, NSGAII, NSGAIII, OMOPSO,
                           SMPSO, SPEA2, AbstractGeneticAlgorithm, EpsMOEA,
                           EpsNSGAII, ParticleSwarm)
-from ..core import Direction, Problem
+from ..core import Direction, Problem, Variator
 from ..errors import PlatypusError
 from ..extensions import LoggingExtension
 from ..problems import CF1, DTLZ2
@@ -107,6 +107,29 @@ def test_spea2_selects_low_fitness():
 
     # nondominated solutions have the lowest fitness
     assert mean_fitness(parents) < mean_fitness(algorithm.population)
+
+class RecordMates(Variator):
+    """Records the mates without producing any offspring."""
+
+    def __init__(self):
+        super().__init__(2)
+        self.mates = []
+
+    def evolve(self, parents):
+        self.mates.append(parents)
+        return []
+
+@pytest.mark.parametrize("delta", [0.0, 1.0])
+def test_moead_random_mates(delta):
+    random.seed(1)
+    variator = RecordMates()
+    algorithm = MOEAD(DTLZ2(), delta=delta, variator=variator)
+    algorithm.step()  # initialize
+    algorithm.step()
+
+    assert len(variator.mates) == 100
+    assert len({id(mate) for _, mate in variator.mates}) > 10
+    assert sum(parent is not mate for parent, mate in variator.mates) > 50
 
 @pytest.fixture
 def maximized_problem():

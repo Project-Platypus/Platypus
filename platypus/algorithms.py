@@ -779,7 +779,8 @@ class MOEAD(AbstractGeneticAlgorithm):
     def iterate(self):
         for index in self._get_subproblems():
             mating_indices = self._get_mating_indices(index)
-            parents = [self.population[index]] + [self.population[i] for i in mating_indices[:(self.variator.arity-1)]]
+            mates = random.sample(mating_indices, min(self.variator.arity-1, len(mating_indices)))
+            parents = [self.population[index]] + [self.population[i] for i in mates]
             offspring = self.variator.evolve(parents)
 
             self.evaluate_all(offspring)
