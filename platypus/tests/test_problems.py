@@ -22,7 +22,8 @@ import pytest
 
 from ..core import Problem
 from ..operators import RandomGenerator
-from ..problems import WFG, ZDT, ZDT4, _b_flat
+from ..problems import (WFG, WFG4, WFG5, WFG6, WFG7, WFG8, WFG9, ZDT, ZDT4,
+                        _b_flat)
 
 
 def problem_filter(x):
@@ -51,3 +52,13 @@ def test_zdt4_bounds():
 ])
 def test_b_flat(y, expected):
     assert _b_flat(y, A=0.8, B=0.75, C=0.85) == pytest.approx(expected)
+
+@pytest.mark.parametrize("nobjs", [2, 3])
+@pytest.mark.parametrize("problem", [WFG4, WFG5, WFG6, WFG7, WFG8, WFG9])
+def test_wfg_random_is_pareto_optimal(problem, nobjs):
+    # the Pareto fronts of WFG4 to WFG9 are ellipsoids with radii 2, 4, 6, ...
+    p = problem(nobjs)
+    for _ in range(20):
+        s = p.random()
+        radius = sum([(f / (2.0*(i+1)))**2 for i, f in enumerate(s.objectives)])
+        assert radius == pytest.approx(1.0)
