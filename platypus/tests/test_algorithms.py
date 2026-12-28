@@ -38,7 +38,8 @@ algorithms = {
     NSGAII: [{}],
     NSGAIII: [{"divisions_outer": 24},
               {"divisions_outer": 1, "divisions_inner": 4}],
-    CMAES: [{}],
+    CMAES: [{},
+            {"indicator": "hypervolume"}],
     GDE3: [{}],
     IBEA: [{}],
     MOEAD: [{},
@@ -62,7 +63,9 @@ def create_instances():
                 id = f"{problem.__name__}-{algorithm.__name__}-{i+1}"
                 p = problem()
 
-                if algorithm in constraints_not_supported and p.nconstrs > 0:
+                uses_hypervolume = algorithm in constraints_not_supported or kwargs.get("indicator") == "hypervolume"
+                
+                if uses_hypervolume and p.nconstrs > 0:
                     continue
 
                 instances.append(pytest.param(algorithm(p, **kwargs), id=id))

@@ -36,7 +36,7 @@ from .core import (AdaptiveGridArchive, Algorithm, Archive, AttributeDominance,
                    ParetoDominance, Selector, Solution, crowding_distance,
                    crowding_distance_key, fitness_key, nondominated_prune,
                    nondominated_sort, nondominated_sort_cmp,
-                   nondominated_split, nondominated_truncate)
+                   nondominated_split, nondominated_truncate, rank_key)
 from .distance import DistanceMatrix
 from .errors import PlatypusError
 from .extensions import AdaptiveTimeContinuationExtension
@@ -1349,7 +1349,7 @@ class CMAES(Algorithm):
 
         if indicator == "hypervolume":
             self.fitness_evaluator = HypervolumeFitnessEvaluator()
-            self.fitness_comparator = AttributeDominance(False)
+            self.fitness_comparator = AttributeDominance(fitness_key, larger_preferred=False)
         else:
             self.fitness_evaluator = None
             self.fitness_comparator = None
@@ -1540,7 +1540,9 @@ class CMAES(Algorithm):
             if self.fitness_evaluator is None:
                 self.population = sorted(self.population, key=functools.cmp_to_key(nondominated_sort_cmp))
             else:
+                # sort by rank, using fitness to break ties
                 self.population = sorted(self.population, key=functools.cmp_to_key(self.fitness_comparator.compare))
+                self.population = sorted(self.population, key=rank_key)
 
         for i in range(self.problem.nvars):
             self.xmean[i] = 0.0
@@ -1586,7 +1588,7 @@ class CMAES(Algorithm):
             nondominated_sort(self.population)
 
             if self.fitness_evaluator is not None:
-                self.fitness_evaluator(self.population)
+                self.fitness_evaluator.evaluate(self.population)
 
         self.archive += self.population
         self.update_distribution()
