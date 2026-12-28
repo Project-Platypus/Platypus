@@ -64,7 +64,7 @@ def create_instances():
                 p = problem()
 
                 uses_hypervolume = algorithm in constraints_not_supported or kwargs.get("indicator") == "hypervolume"
-                
+
                 if uses_hypervolume and p.nconstrs > 0:
                     continue
 
