@@ -20,9 +20,11 @@ import tempfile
 import pytest
 
 from ..algorithms import NSGAII
+from ..core import Direction, Problem
 from ..io import (load_json, load_objectives, load_state, save_json,
                   save_objectives, save_state)
 from ..problems import CF1
+from ..types import Real
 from ._utils import createSolution, similar
 
 
@@ -71,6 +73,38 @@ def test_json_algorithm():
     for i in range(len(expected)):
         assert actual[i].problem is not None
         similar(expected[i], actual[i])
+
+class MaximizedProblem(Problem):
+
+    def __init__(self):
+        super().__init__(2, 2, 1)
+        self.types[:] = Real(0, 10)
+        self.directions[:] = [Direction.MAXIMIZE, Direction.MINIMIZE]
+        self.constraints[:] = "<=8"
+
+    def evaluate(self, solution):
+        x, y = solution.variables
+        solution.objectives[:] = [x + y, x - y]
+        solution.constraints[:] = [x]
+
+def test_json_algorithm_problem_definition(tmp_path):
+    algorithms = [NSGAII(MaximizedProblem()), NSGAII(CF1())]
+
+    for algorithm in algorithms:
+        algorithm.run(200)
+
+    file = tmp_path / "algorithms.json"
+    save_json(file, algorithms)
+
+    for algorithm, actual in zip(algorithms, load_json(file)):
+        expected = algorithm.result
+        assert len(expected) == len(actual)
+        assert any(s.feasible for s in expected)
+
+        for i in range(len(expected)):
+            assert actual[i].problem.directions == algorithm.problem.directions
+            assert actual[i].feasible == expected[i].feasible
+            assert actual[i].constraint_violation == expected[i].constraint_violation
 
 @pytest.mark.parametrize("json", [False, True])
 def test_state(json):

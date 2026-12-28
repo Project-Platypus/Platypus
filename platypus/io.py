@@ -109,15 +109,28 @@ class _PlatypusJSONDecoder(json.JSONDecoder):
     def __init__(self, problem=None, *args, **kwargs):
         super().__init__(object_hook=self.object_hook, *args, **kwargs)
         self.problem = problem
+        self.use_placeholder = problem is None
+
+    def update_feasibility(self, solution):
+        solution.constraint_violation = sum([abs(f(x)) for (f, x) in zip(solution.problem.constraints, solution.constraints)])
+        solution.feasible = solution.constraint_violation == 0.0
 
     def object_hook(self, d):
         if "problem" in d and "result" in d:
-            if self.problem is None:
-                self.problem = Problem(int(d["problem"]["nvars"]),
-                                       int(d["problem"]["nobjs"]),
-                                       int(d["problem"]["nconstrs"]))
-                self.problem.directions[:] = d["problem"]["directions"]
-                self.problem.constraints[:] = d["problem"]["constraints"]
+            if self.use_placeholder:
+                problem = Problem(int(d["problem"]["nvars"]),
+                                  int(d["problem"]["nobjs"]),
+                                  int(d["problem"]["nconstrs"]))
+                problem.directions[:] = d["problem"]["directions"]
+                problem.constraints[:] = d["problem"]["constraints"]
+
+                # Nested objects are decoded first, so the solutions were
+                # created before the definition of their problem was known.
+                for solution in d["result"]:
+                    solution.problem = problem
+                    self.update_feasibility(solution)
+
+                self.problem = None
 
             return d["result"]
 
@@ -132,8 +145,7 @@ class _PlatypusJSONDecoder(json.JSONDecoder):
             solution.objectives[:] = d["objectives"]
             solution.constraints[:] = d["constraints"]
 
-            solution.constraint_violation = sum([abs(f(x)) for (f, x) in zip(solution.problem.constraints, solution.constraints)])
-            solution.feasible = solution.constraint_violation == 0.0
+            self.update_feasibility(solution)
             solution.evaluated = True
 
             return solution
