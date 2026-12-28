@@ -11,3 +11,4 @@ docs/_build/
 docs/make.bat
 .ipynb_checkpoints/
 .idea
+.DS_Store

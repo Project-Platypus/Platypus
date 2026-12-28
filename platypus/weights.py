@@ -47,7 +47,7 @@ def chebyshev(solution, ideal_point, weights, min_weight=0.0001):
     objs = solution.objectives
     return max([max(weights[i], min_weight) * (objs[i]-ideal_point[i]) for i in range(nobjs)])
 
-def pbi(solution, ideal_point, weights, theta=0.5):
+def pbi(solution, ideal_point, weights, theta=5.0):
     """Penalty-based boundary intersection fitness of a solution with multiple
     objectives.
 
@@ -56,7 +56,7 @@ def pbi(solution, ideal_point, weights, theta=0.5):
 
     Callers need to set the theta value by using::
 
-        functools.partial(pbi, theta=0.5)
+        functools.partial(pbi, theta=5.0)
 
     Parameters
     ----------
