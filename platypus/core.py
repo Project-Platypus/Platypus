@@ -1613,7 +1613,7 @@ def normalize(solutions, minimum=None, maximum=None):
     if any([abs(maximum[i]-minimum[i]) < EPSILON for i in range(problem.nobjs)]):
         raise PlatypusError("objective with empty range")
 
-    for s in feasible:
+    for s in solutions:
         s.normalized_objectives = [(s.objectives[i] - minimum[i]) / (maximum[i] - minimum[i]) for i in range(problem.nobjs)]
 
     return minimum, maximum
