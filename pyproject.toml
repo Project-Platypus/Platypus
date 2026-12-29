@@ -58,6 +58,10 @@ exclude = [
   ".git",
   "__pycache__",
   "build",
+  "dist",
+  "venv",
+  ".venv",
+  "*.egg-info",
 ]
 extend-ignore = [
   "E302",  # Expected 2 blank lines, found N
