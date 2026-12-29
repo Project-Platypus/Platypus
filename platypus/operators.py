@@ -592,7 +592,7 @@ class UNDX(Variator):
             d = random_vector(n)
 
             if not is_zero(d):
-                e = orthogonalize(d, e_eta)
+                e = orthogonalize(d, e_zeta + e_eta)
 
                 if not is_zero(e):
                     e_eta.append(multiply(D, normalize(e)))
