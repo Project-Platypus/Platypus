@@ -44,14 +44,33 @@ To install the latest Platypus release, run the following command:
     pip install platypus-opt
 ```
 
-To install the latest development version of Platypus, run the following commands:
+#### Development
+
+To install and test the latest development version of Platypus, run the following commands:
 
 ```
-    pip install -U build setuptools
     git clone https://github.com/Project-Platypus/Platypus.git
     cd Platypus
+
+    # create and activate virtual environment
+    python3 -m venv venv
+    source venv/bin/activate
+
+    # build and install
+    python -m pip install --editable ".[test]"
+
+    # run tests
+    python -m pytest
+
+    # exit virtual environment
+    deactivate
+```
+
+To build a release:
+
+```
+    python -m pip install build
     python -m build
-    python -m pip install --editable .
 ```
 
 #### Anaconda
@@ -69,7 +88,7 @@ For more information, see the [feedstock](https://github.com/conda-forge/platypu
 
 If you use this software in your work, please cite it as follows (APA style):
 
-> Hadka, D. (2024). Platypus: A Framework for Evolutionary Computing in Python (Version 1.4.1) [Computer software].  Retrieved from https<span>://</span>github.com/Project-Platypus/Platypus.
+> Hadka, D. (2024). Platypus: A Framework for Evolutionary Computing in Python (Version 1.5.1) [Computer software].  Retrieved from https<span>://</span>github.com/Project-Platypus/Platypus.
 
 ### License
 

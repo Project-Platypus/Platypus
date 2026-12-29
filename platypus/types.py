@@ -135,6 +135,9 @@ class Integer(Binary):
         return self.encode(random.randint(self.min_value, self.max_value))
 
     def encode(self, value):
+        if value < self.min_value or value > self.max_value:
+            raise ValueError(f"Integer value {value} is out of bounds [{self.min_value}, {self.max_value}]")
+
         return bin2gray(int2bin(value-self.min_value, self.nbits))
 
     def decode(self, value):
@@ -221,15 +224,27 @@ class Subset(Type):
 
 # Modified from RosettaCode.org (http://rosettacode.org/wiki/Gray_code#Python)
 def int2bin(n, nbits):
-    """Converts an integer into a binary string.
+    """Converts a non-negative integer into a binary string.
 
     Parameters
     ----------
     n : int
-        The integer value.
+        The non-negative integer value.
     nbits:
         The number of bits used to encode the value.
+
+    Raises
+    ------
+    ValueError
+        If the integer value is negative or cannot be represented in the given
+        number of bits.
     """
+    if n < 0:
+        raise ValueError(f"Integer value must be a non-negative integer, given {n}")
+
+    if n >= 2**nbits:
+        raise ValueError(f"Integer value {n} cannot be represented in {nbits} bits")
+
     bits = []
 
     while n:

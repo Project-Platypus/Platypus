@@ -59,6 +59,16 @@ def test_int_bounds():
     assert 0 == type.min_value
     assert 5 == type.max_value
 
+@pytest.mark.parametrize("value", [-1, 6])
+def test_int_encode_out_of_bounds(value):
+    with pytest.raises(ValueError):
+        Integer(0, 5).encode(value)
+
+@pytest.mark.parametrize("value", [-5, -1, 0, 4, 5])
+def test_int_encode_decode(value):
+    type = Integer(-5, 5)
+    assert value == type.decode(type.encode(value))
+
 BINARY_ENCODINGS = {
     0: {"binary": (0, 0, 0, 0), "gray": (0, 0, 0, 0)},
     1: {"binary": (0, 0, 0, 1), "gray": (0, 0, 0, 1)},
@@ -83,6 +93,16 @@ def test_int2bin():
 
     for i in BINARY_ENCODINGS.keys():
         assertBinEqual(BINARY_ENCODINGS[i]["binary"], int2bin(i, 4))
+
+def test_int2bin_out_of_bounds():
+    with pytest.raises(ValueError):
+        int2bin(-1, 4)
+
+    with pytest.raises(ValueError):
+        int2bin(16, 4)
+
+    with pytest.raises(ValueError):
+        int2bin(1, 0)
 
 def test_bin2int():
     assert 0 == bin2int([])
