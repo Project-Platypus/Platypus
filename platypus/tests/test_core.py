@@ -327,7 +327,7 @@ def test_normalize_infeasible_solutions():
     assert [0.0, 0.5] == s1.normalized_objectives
     assert [1.0, 1.0] == s2.normalized_objectives
     assert [0.5, 0.0] == s3.normalized_objectives
-    assert [2.0, -0.5] = s4.normalized_objectives
+    assert [2.0, -0.5] == s4.normalized_objectives
 
 def test_improvements():
     s1 = createSolution(0.25, 0.25)     # Improvement 1 - First solution always counted as improvement
