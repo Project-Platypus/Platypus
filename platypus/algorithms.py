@@ -202,6 +202,12 @@ class GeneticAlgorithm(SingleObjectiveAlgorithm):
         self.evaluate_all(offspring)
 
         offspring.append(self.fittest)
+
+        # fill any remaining slots with the best solutions from the previous generation
+        if len(offspring) < self.population_size:
+            previous = [s for s in self.population if s is not self.fittest]
+            offspring.extend(previous[:self.population_size-len(offspring)])
+
         offspring = sorted(offspring, key=functools.cmp_to_key(self.comparator))
 
         self.population = offspring[:self.population_size]
