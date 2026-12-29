@@ -23,17 +23,17 @@ decision variables is accomplished in Platypus with:
 
 ```python
 
-    from platypus import NSGAII, Problem, Real
+from platypus import NSGAII, Problem, Real
 
-    def schaffer(x):
-        return [x[0]**2, (x[0]-2)**2]
+def schaffer(x):
+    return [x[0]**2, (x[0]-2)**2]
 
-    problem = Problem(1, 2)
-    problem.types[:] = Real(-10, 10)
-    problem.function = schaffer
+problem = Problem(1, 2)
+problem.types[:] = Real(-10, 10)
+problem.function = schaffer
 
-    algorithm = NSGAII(problem)
-    algorithm.run(10000)
+algorithm = NSGAII(problem)
+algorithm.run(10000)
 ```
 
 ### Installation
@@ -41,7 +41,7 @@ decision variables is accomplished in Platypus with:
 To install the latest Platypus release, run the following command:
 
 ```
-    pip install platypus-opt
+pip install platypus-opt
 ```
 
 #### Development
@@ -49,28 +49,29 @@ To install the latest Platypus release, run the following command:
 To install and test the latest development version of Platypus, run the following commands:
 
 ```
-    git clone https://github.com/Project-Platypus/Platypus.git
-    cd Platypus
+git clone https://github.com/Project-Platypus/Platypus.git
+cd Platypus
 
-    # create and activate virtual environment
-    python3 -m venv venv
-    source venv/bin/activate
+# create and activate virtual environment
+python3 -m venv venv
+source venv/bin/activate
 
-    # build and install
-    python -m pip install --editable ".[test]"
+# build and install
+python -m pip install --editable ".[test]"
 
-    # run tests
-    python -m pytest
+# run tests
+python -m pytest
+python -m flake8
 
-    # exit virtual environment
-    deactivate
+# exit virtual environment
+deactivate
 ```
 
 To build a release:
 
 ```
-    python -m pip install build
-    python -m build
+python -m pip install build
+python -m build
 ```
 
 #### Anaconda
@@ -78,8 +79,8 @@ To build a release:
 Platypus is also available via conda-forge.
 
 ```
-    conda config --add channels conda-forge
-    conda install platypus-opt
+conda config --add channels conda-forge
+conda install platypus-opt
 ```
 
 For more information, see the [feedstock](https://github.com/conda-forge/platypus-opt-feedstock).
