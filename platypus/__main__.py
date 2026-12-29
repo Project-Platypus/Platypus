@@ -224,7 +224,7 @@ def main(input=None):
 
         if args.reference_set:
             if minimum is not None or maximum is not None:
-                LOGGER.warn("ignoring --minimum and --maximum options since a reference set is provided", file=sys.stderr)
+                LOGGER.warning("ignoring --minimum and --maximum options since a reference set is provided")
             ref_set = load_set(args.reference_set)
             minimum, maximum = platypus.normalize(ref_set)
 
