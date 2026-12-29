@@ -34,7 +34,7 @@ def default_variator(problem):
 def default_mutator(problem):
     warnings.warn("default_mutator(...) is being deprecated, please use PlatypusConfig.default_mutator(...) instead",
                   DeprecationWarning, stacklevel=2)
-    return PlatypusConfig.default_variator(problem)
+    return PlatypusConfig.default_mutator(problem)
 
 def nondominated_cmp(x, y):
     warnings.warn("nondominated_cmp(...) is being deprecated, please use nondominated_sort_cmp(...) instead",
