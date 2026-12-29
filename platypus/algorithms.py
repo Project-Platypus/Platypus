@@ -1451,10 +1451,10 @@ class CMAES(Algorithm):
 
     def test_and_correct_numerics(self):
         # flat fitness, test if function values are identical
+        # the population is already sorted best-first by update_distribution
         if len(self.population) > 0:
-            self.population = sorted(self.population, key=lambda x: x.objectives[0])
-
-            if self.population[0].objectives[0] == self.population[min(self.offspring_size-1, self.offspring_size/2 + 1) - 1].objectives[0]:
+            index = min(self.offspring_size-1, self.offspring_size//2 + 1) - 1
+            if self.population[0].objectives[:] == self.population[index].objectives[:]:
                 print("flat fitness landscape, consider reformulation of fitness, step size increased", file=sys.stderr)
                 self.sigma *= math.exp(0.2 + self.cs / self.damps)
 
