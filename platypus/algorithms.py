@@ -769,10 +769,10 @@ class MOEAD(AbstractGeneticAlgorithm):
             new_fitness = self._calculate_fitness(self.population[i], self.weights[i])
             relative_decrease = (old_fitness - new_fitness) / old_fitness
 
-            if old_fitness - new_fitness > 0.001:
+            if relative_decrease > 0.001:
                 self.utilities[i] = 1.0
             else:
-                self.utilities[i] = min(1.0, 0.95 * (1.0 + 0.05*relative_decrease/0.001) * self.utilities[i])
+                self.utilities[i] = min(1.0, 0.95 + 0.05*relative_decrease/0.001) * self.utilities[i])
 
             self.fitnesses[i] = new_fitness
 
@@ -791,7 +791,7 @@ class MOEAD(AbstractGeneticAlgorithm):
 
         self.generation += 1
 
-        if self.update_utility is not None and self.update_utility >= 0 and self.generation % self.update_utility == 0:
+        if self.update_utility is not None and self.update_utility > 0 and self.generation % self.update_utility == 0:
             self._update_utility()
 
 class NSGAIII(AbstractGeneticAlgorithm):
