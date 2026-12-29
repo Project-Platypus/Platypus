@@ -772,7 +772,7 @@ class MOEAD(AbstractGeneticAlgorithm):
             if relative_decrease > 0.001:
                 self.utilities[i] = 1.0
             else:
-                self.utilities[i] = min(1.0, 0.95 + 0.05*relative_decrease/0.001) * self.utilities[i])
+                self.utilities[i] = min(1.0, (0.95 + 0.05*relative_decrease/0.001) * self.utilities[i])
 
             self.fitnesses[i] = new_fitness
 
