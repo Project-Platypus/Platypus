@@ -53,7 +53,7 @@ git clone https://github.com/Project-Platypus/Platypus.git
 cd Platypus
 
 # create and activate virtual environment
-python3 -m venv venv
+python -m venv venv
 source venv/bin/activate
 
 # build and install
