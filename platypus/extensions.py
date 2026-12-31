@@ -158,7 +158,7 @@ class AdaptiveTimeContinuationExtension(FixedFrequencyExtension):
         The number of iterations between calls to :meth:`check`.
     max_window_size : int
         The maximum number of iterations before a restart is required.
-    population_rato : float
+    population_ratio : float
         The ratio between the desired population size and archive size, used
         to scale the population size after each restart.
     min_population_size : int
@@ -250,7 +250,7 @@ class EpsilonProgressContinuationExtension(AdaptiveTimeContinuationExtension):
         The number of iterations between calls to :meth:`check`.
     max_window_size : int
         The maximum number of iterations before a restart is required.
-    population_rato : float
+    population_ratio : float
         The ratio between the desired population size and archive size, used
         to scale the population size after each restart.
     min_population_size : int
