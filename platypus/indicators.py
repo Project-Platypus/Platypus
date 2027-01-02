@@ -17,12 +17,27 @@
 # You should have received a copy of the GNU General Public License
 # along with Platypus.  If not, see <http://www.gnu.org/licenses/>.
 
+import copy
 import math
 
 from ._math import POSITIVE_INFINITY
 from .core import Direction, Indicator, normalize
 from .distance import distance_to_nearest, manhattan_dist
 from .errors import PlatypusError
+
+
+def _copy_feasible(solutions):
+    """Returns shallow copies of the feasible solutions.
+
+    Each copy keeps its own normalized objectives, as the given solutions can
+    be normalized again, e.g., by another indicator.
+
+    Parameters
+    ----------
+    solutions : iterable of Solution
+        The solutions.
+    """
+    return [copy.copy(s) for s in solutions if s.constraint_violation == 0.0]
 
 
 class GenerationalDistance(Indicator):
@@ -38,9 +53,9 @@ class GenerationalDistance(Indicator):
 
     def __init__(self, reference_set, d=2.0):
         super().__init__()
-        self.reference_set = [s for s in reference_set if s.constraint_violation == 0.0]
         self.d = d
         self.minimum, self.maximum = normalize(reference_set)
+        self.reference_set = _copy_feasible(reference_set)
 
     def calculate(self, set):
         feasible = [s for s in set if s.constraint_violation == 0.0]
@@ -64,9 +79,9 @@ class InvertedGenerationalDistance(Indicator):
 
     def __init__(self, reference_set, d=1.0):
         super().__init__()
-        self.reference_set = [s for s in reference_set if s.constraint_violation == 0.0]
         self.d = d
         self.minimum, self.maximum = normalize(reference_set)
+        self.reference_set = _copy_feasible(reference_set)
 
     def calculate(self, set):
         feasible = [s for s in set if s.constraint_violation == 0.0]
@@ -84,8 +99,8 @@ class EpsilonIndicator(Indicator):
 
     def __init__(self, reference_set):
         super().__init__()
-        self.reference_set = [s for s in reference_set if s.constraint_violation == 0.0]
         self.minimum, self.maximum = normalize(reference_set)
+        self.reference_set = _copy_feasible(reference_set)
 
     def calculate(self, set):
         feasible = [s for s in set if s.constraint_violation == 0.0]
@@ -133,8 +148,8 @@ class Hypervolume(Indicator):
         if reference_set is not None:
             if minimum is not None or maximum is not None:
                 raise PlatypusError("minimum and maximum must not be specified if reference_set is defined")
-            self.reference_set = [s for s in reference_set if s.constraint_violation == 0.0]
             self.minimum, self.maximum = normalize(reference_set)
+            self.reference_set = _copy_feasible(reference_set)
         else:
             if minimum is None or maximum is None:
                 raise PlatypusError("minimum and maximum must be specified when no reference_set is defined")
@@ -226,7 +241,7 @@ class Hypervolume(Indicator):
         return volume
 
     def calculate(self, set):
-        feasible = [s for s in set if s.constraint_violation == 0.0]
+        feasible = _copy_feasible(set)
         normalize(feasible, self.minimum, self.maximum)
         feasible = [s for s in feasible if self.within_reference_point(s)]
 
