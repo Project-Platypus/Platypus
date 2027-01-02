@@ -1151,7 +1151,7 @@ class ParticleSwarm(Algorithm, metaclass=ABCMeta):
     def _mutate(self):
         if self.mutate is not None:
             for i in range(self.swarm_size):
-                self.particles[i] = self.mutate.mutate([self.particles[i]])[0]
+                self.particles[i] = self.mutate.mutate(self.particles[i])
 
 class OMOPSO(ParticleSwarm):
     """Multi-objective particle swarm optimizer (OMOPSO).

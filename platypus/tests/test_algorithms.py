@@ -24,9 +24,11 @@ import pytest
 from ..algorithms import (CMAES, GDE3, IBEA, MOEAD, NSGAII, NSGAIII, OMOPSO,
                           SMPSO, SPEA2, AbstractGeneticAlgorithm, EpsMOEA,
                           EpsNSGAII, ParticleSwarm)
-from ..core import Direction, Problem, Variator
+from ..core import (AttributeDominance, Direction, Problem, Variator,
+                    crowding_distance, crowding_distance_key)
 from ..errors import PlatypusError
 from ..extensions import LoggingExtension
+from ..operators import PM
 from ..problems import CF1, DTLZ2
 from ..types import Real
 from ..weights import normal_boundary_weights, pbi
@@ -187,3 +189,24 @@ def test_extensions():
 
     algorithm.remove_extension(l2)
     assert [l1] == algorithm._extensions
+
+def test_particle_swarm_mutation():
+    mutated = []
+
+    class RecordMutation(PM):
+        def mutate(self, parent):
+            mutated.append(parent)
+            return super().mutate(parent)
+
+    algorithm = ParticleSwarm(DTLZ2(),
+                              swarm_size=20,
+                              leader_size=20,
+                              mutate=RecordMutation(),
+                              leader_comparator=AttributeDominance(crowding_distance_key),
+                              fitness=crowding_distance,
+                              fitness_getter=crowding_distance_key)
+    algorithm.run(60)
+
+    assert algorithm.nfe == 60
+    assert len(mutated) == 40
+    assert len(algorithm.result) > 0
