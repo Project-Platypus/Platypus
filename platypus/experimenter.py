@@ -270,7 +270,7 @@ def display(results, ndigits=None, file=sys.stdout):
         print(f"{algorithm}:", file=file)
         for problem in results[algorithm].keys():
             if isinstance(results[algorithm][problem], dict):
-                print(f"    {problem}:")
+                print(f"    {problem}:", file=file)
                 for indicator in results[algorithm][problem].keys():
                     if ndigits:
                         print(f"        {indicator}: {list(map(functools.partial(round, ndigits=ndigits), results[algorithm][problem][indicator]))}", file=file)
