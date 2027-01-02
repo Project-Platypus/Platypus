@@ -154,3 +154,26 @@ def test_direction_invariant(directions, indicator, points):
 
     expected = evaluate((Direction.MINIMIZE, Direction.MINIMIZE))
     assert expected == pytest.approx(evaluate(directions))
+
+@pytest.mark.parametrize("indicator", [GenerationalDistance, InvertedGenerationalDistance, EpsilonIndicator, Hypervolume])
+@pytest.mark.parametrize("other", [
+    Hypervolume(minimum=[0.0, 0.0], maximum=[1.0, 1.0]),
+    Hypervolume(minimum=[0.0, 0.0], maximum=[4.0, 2.0])])
+def test_shared_solutions(indicator, other):
+    """The reference set is often the best solutions of the compared sets."""
+    set1 = [createSolution(0.0, 1.0), createSolution(0.5, 0.75)]
+    set2 = [createSolution(1.0, 0.0), createSolution(0.75, 0.5)]
+    ind = indicator([set1[0], set2[0]])
+
+    expected = [ind(set1), ind(set2)]
+    other(set1)
+    other(set2)
+
+    assert expected == [ind(set1), ind(set2)]
+
+def test_hyp_repeated_solution(reference_set):
+    hyp = Hypervolume(reference_set)
+    s = createSolution(0.25, 0.25)
+
+    assert 0.5625 == hyp([s])
+    assert 0.5625 == hyp([s, s])
