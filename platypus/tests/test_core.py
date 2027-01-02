@@ -23,8 +23,8 @@ import pytest
 from .._math import POSITIVE_INFINITY
 from ..core import (AdaptiveGridArchive, Archive, Constraint, Direction,
                     EpsilonBoxArchive, HypervolumeFitnessEvaluator,
-                    ParetoDominance, Problem, Solution, nondominated_prune,
-                    nondominated_sort, nondominated_split,
+                    ParetoDominance, Problem, Solution, crowding_distance,
+                    nondominated_prune, nondominated_sort, nondominated_split,
                     nondominated_truncate, normalize, truncate_fitness)
 from ..errors import PlatypusError, PlatypusWarning
 from ..types import Real
@@ -371,3 +371,14 @@ def test_hypervolume_fitness_direction_invariant(directions):
 
     expected = evaluate((Direction.MINIMIZE, Direction.MINIMIZE))
     assert expected == pytest.approx(evaluate(directions))
+
+def test_crowding_constant_objective():
+    points = [(0.0, 1.0), (0.1, 0.9), (0.2, 0.8), (1.0, 0.0)]
+    expected = [createSolution(*p) for p in points]
+    actual = [createSolution(*p, 5.0) for p in points]
+
+    crowding_distance(expected)
+    crowding_distance(actual)
+
+    assert [s.crowding_distance for s in actual] == [s.crowding_distance for s in expected]
+    assert actual[1].crowding_distance < actual[2].crowding_distance < POSITIVE_INFINITY

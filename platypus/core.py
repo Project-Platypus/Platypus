@@ -1476,15 +1476,16 @@ def crowding_distance(solutions):
             min_value = sorted_solutions[0].objectives[i]
             max_value = sorted_solutions[-1].objectives[i]
 
+            # an objective with the same value everywhere has no effect on crowding
+            if max_value - min_value < EPSILON:
+                continue
+
             sorted_solutions[0].crowding_distance += POSITIVE_INFINITY
             sorted_solutions[-1].crowding_distance += POSITIVE_INFINITY
 
             for j in range(1, len(sorted_solutions)-1):
-                if max_value - min_value < EPSILON:
-                    sorted_solutions[j].crowding_distance = POSITIVE_INFINITY
-                else:
-                    diff = sorted_solutions[j+1].objectives[i] - sorted_solutions[j-1].objectives[i]
-                    sorted_solutions[j].crowding_distance += diff / (max_value - min_value)
+                diff = sorted_solutions[j+1].objectives[i] - sorted_solutions[j-1].objectives[i]
+                sorted_solutions[j].crowding_distance += diff / (max_value - min_value)
 
 def nondominated_split(solutions, size):
     """Identify the front that must be truncated.
